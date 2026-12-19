@@ -27,8 +27,8 @@ public class DeepSearch {
     private final ArrayList<Board.MoveData> moves;
 
     private static final int maxDepth = 15;
-    private static final int maxTimePerLayerUntilPruning = 20000000; //milliseconds.
-    private static final int maxLayerTime = 1000000000;
+    private static final int maxTimePerLayerUntilPruning = 20000000; //nanoseconds.
+    private static final int maxLayerTime = 1000000000; //nanoseconds
 
     private final boolean goalSide;
     private int lastCountOfLayers = 0;
@@ -130,6 +130,10 @@ public class DeepSearch {
     //</editor-fold>
 
     //<editor-fold desc="Auxiliary classes">
+
+    /**
+     * An auxiliary class that represents a move with it calculated rating score.
+     */
     public static class RatedMoveData implements Comparable<RatedMoveData>{
         public Board.MoveData move;
         public double rating;

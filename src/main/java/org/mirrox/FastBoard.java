@@ -4,8 +4,6 @@ package org.mirrox;
 
 import org.mirrox.exceptions.BoardAssemblyFail;
 
-import java.util.Arrays;
-
 public class FastBoard {
     //<editor-fold desc="Description">
     /// # The main idea of this class is to do same thing normal board does but in a faster and more efficient way:
@@ -31,6 +29,7 @@ public class FastBoard {
     // All occupied squares
     long whiteOccupiedSquaresBoard = 0x00_00_00_00_00_00_FF_FFL;
     long blackOccupiedSquaresBoard = 0xFF_FF_00_00_00_00_00_00L;
+    long occupancyBoard = whiteOccupiedSquaresBoard | blackOccupiedSquaresBoard;
 
     // Pawns
     long whitePawnsBoard = 0x00_00_00_00_00_00_FF_00L;
@@ -81,7 +80,9 @@ public class FastBoard {
     }
 
     // Variables
-    MoveData[] moves = new MoveData[256];
+    byte[] movesFrom = new byte[256];
+    byte[] movesTo = new byte[256];
+    byte[] codes = new byte[256];
     int moveCount = 0;
 
     boolean sideToMove = true;
@@ -113,19 +114,87 @@ public class FastBoard {
     }
 
     public void getMoves(){
+        moveCount = 0;
         if (sideToMove){
-
+            long unoccupied = ~whiteOccupiedSquaresBoard;
+            getKnightMoves(whiteKnightsBoard, unoccupied);
+            getRookMoves(
+                    whiteRooksBoard, occupancyBoard,
+                    blackOccupiedSquaresBoard, unoccupied);
         }
     }
 
-    public class MoveData{
-        byte fromCords;
-        byte toCords;
-        byte moveCode;
-        public MoveData(byte from, byte to, byte code){
-            fromCords = from;
-            toCords = to;
-            moveCode = code;
+    // DONE
+    public void getKnightMoves(long knightsBoard, long unoccupied){
+        while (knightsBoard != 0){
+            int lastKnightPos = Long.numberOfTrailingZeros(knightsBoard);
+            long canJumpTo = knightBitmasks[lastKnightPos] & unoccupied;
+            while (canJumpTo != 0){
+                int position = Long.numberOfTrailingZeros(canJumpTo);
+                movesFrom[moveCount] = (byte) lastKnightPos;
+                movesTo[moveCount] = (byte) position;
+                codes[moveCount++] = 0;
+                canJumpTo &= canJumpTo - 1;
+            }
+            knightsBoard &= knightsBoard - 1;
+        }
+    }
+
+    /** <p>Calculates moves for rook using bit tricks and puts moves into {@code movesFrom, movesTo, codes} lists
+     * </p>
+     * @param rooksBoard {@code long} is a bitboard where each {@code 1} represents a rook of a given color
+     * @param occupied {@code long} is a bitboard where each {@code 1} represents a piece
+     */
+    public void getRookMoves(long rooksBoard, long occupied, long opponentOccupied, long friendlyUnoccupied){
+        /// The principles and ideas of this method are described in my obsidian vault
+        long horizontal;
+        long vertical;
+        while (rooksBoard != 0){
+            int rookPos = Long.numberOfTrailingZeros(rooksBoard);
+
+            /// The core of calculations of moves for rook
+
+            horizontal = 0xFFL << (rookPos & -8L);
+            vertical = 0x0101010101010101L << (rookPos % 8);
+
+            occupied ^= 1L << rookPos;
+
+            // Horizontal
+            long mask = -(1L << rookPos);
+            long a = (occupied & mask) ^ ((occupied & mask) - 1);
+            long b = Long.MIN_VALUE >> Long.numberOfLeadingZeros((occupied & ~mask) | 1);
+            long moves = a & b & horizontal;
+
+            // Vertical
+            occupied &= vertical;
+            a = (occupied & mask) ^ ((occupied & mask) - 1);
+            b = Long.MIN_VALUE >> Long.numberOfLeadingZeros((occupied & ~mask) | 1);
+            moves ^= a & b & vertical;
+
+            long takes = moves & opponentOccupied;
+            moves &= friendlyUnoccupied;
+
+            /// moves is a final result
+
+            // extract moves
+            while (moves != 0){
+                int position = Long.numberOfTrailingZeros(moves);
+                movesFrom[moveCount] = (byte) rookPos;
+                movesTo[moveCount] = (byte) position;
+                codes[moveCount++] = 0;
+                moves &= moves - 1;
+            }
+
+            // extract takes
+            while (takes != 0){
+                int position = Long.numberOfTrailingZeros(takes);
+                movesFrom[moveCount] = (byte) rookPos;
+                movesTo[moveCount] = (byte) position;
+                codes[moveCount++] = 1;
+                takes &= takes - 1;
+            }
+
+            rooksBoard &= rooksBoard - 1;
         }
     }
 }

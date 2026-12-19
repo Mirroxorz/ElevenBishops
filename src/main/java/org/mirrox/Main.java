@@ -8,7 +8,7 @@ class Main {
     public static Scanner in = new Scanner(System.in);
     public static void main(String[] args){
         FastBoard fastBoard = new FastBoard();
-        System.out.println();
+        fastBoard.getMoves();
         EvaluationBoard board = new EvaluationBoard();
         board.setTheme("Chess.com");
         boolean shouldQuitCycle = false;
