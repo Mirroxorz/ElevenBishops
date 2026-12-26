@@ -23,7 +23,7 @@ public class Board implements Cloneable{
     /// 3) Make a move function
     /// 4) Undo move function
     ///
-    /// #### Need to implement in future:
+    /// #### Need to implement in the future:
     /// 1) Calculating moves with better speed
     /// 2) Making a move faster
     /// 3) Undoing a move faster.
@@ -32,7 +32,7 @@ public class Board implements Cloneable{
     //</editor-fold>
 
     //<editor-fold desc="Variables">
-    //<editor-fold desc="Defaut board">
+    //<editor-fold desc="Default board">
     char[][] board = {
             {'r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'}, // 0
             {'p', 'p', 'p', 'p', 'p', 'p', 'p', 'p'}, // 1
@@ -117,10 +117,8 @@ public class Board implements Cloneable{
     //</editor-fold>
 
     //<editor-fold desc="Initializers">
-    // DONE
     public Board(){    }
 
-    // DONE
     public Board(int test) {
         switch (test){
             case (1):
@@ -155,7 +153,7 @@ public class Board implements Cloneable{
         this.theme = theme;
     }
 
-    // made so i can safely do things
+    // made so I can safely do things
     @Override
     public Board clone(){
         try {
@@ -167,7 +165,6 @@ public class Board implements Cloneable{
     //</editor-fold>
 
     //<editor-fold desc="Functions that find all moves">
-    // DONE
     // gets moves for all pieces on the board
     public ArrayList<MoveData> getMoves() {
         ArrayList<MoveData> moves = new ArrayList<>(); //4 elements resolve to: from_x, from_y, to_x, to_y
@@ -180,13 +177,11 @@ public class Board implements Cloneable{
         return moves;
     }
 
-    // DONE
     // gets moves for piece at (x, y)
     private ArrayList<MoveData> getMoves(int x, int y){
         return getMovesForPiece(board[y][x], (byte) x, (byte) y);
     }
 
-    // DONE
     // unfinished
     private ArrayList<MoveData> getMovesForPiece(char piece, byte x, byte y) {
         ArrayList<MoveData> moves = new ArrayList<>();
@@ -222,7 +217,6 @@ public class Board implements Cloneable{
         return moves;
     }
 
-    // DONE (i think so)
     public ArrayList<MoveData> getPossibleMoves(){
         // Checking if each move is able to leave
         ArrayList<MoveData> moves = getMoves();
@@ -253,13 +247,11 @@ public class Board implements Cloneable{
     //</editor-fold>
 
     //<editor-fold desc="Booleans for calculations">
-    // DONE
     // checks if the mentioned square contains a hostile piece (doesn't work with empty squares)
     private boolean isOpponent(int x, int y) {
         return (board[y][x] != '.' && ('a' < board[y][x] == sideToMove));
     }
 
-    // DONE
     // checks if mentioned square is under attack
     private boolean isSquareSafe(int x, int y, boolean byWhite) {
         // pawn
@@ -312,13 +304,11 @@ public class Board implements Cloneable{
         return true;
     }
 
-    // DONE
     // checks if mentioned square is on the board
     private static boolean inBoard(int x, int y) {
         return 0 <= x && x <= 7 && 0 <= y && y <= 7;
     }
 
-    // DONE
     protected void findKingPositions(){
         for (byte i = 0; i < 64; i++){
             char piece = board[i / 8][i % 8];
@@ -329,7 +319,6 @@ public class Board implements Cloneable{
         }
     }
 
-    // DONE
     // Checks if move is possible
     private boolean canMakeAMove(MoveData move){
         MoveState state = makeMove(move);
@@ -460,7 +449,6 @@ public class Board implements Cloneable{
         return rookMoves;
     }
 
-    // DONE
     // FIXME: rewrite the thing to look nice
     // calculates all moves possible for bishop
     private ArrayList<MoveData> getBishopMoves(byte x, byte y) {
@@ -504,7 +492,6 @@ public class Board implements Cloneable{
         return bishopMoves;
     }
 
-    // DONE
     // calculates all moves possible for knight
     private ArrayList<MoveData> getKnightMoves(byte x, byte y) {
         ArrayList<MoveData> knightMoves = new ArrayList<>();
@@ -523,7 +510,6 @@ public class Board implements Cloneable{
     }
 
     // FIXME: rewrite the thing to look nice
-    // DONE
     // calculates all moves possible for queen (combines moves for rook and bishop)
     private ArrayList<MoveData> getQueenMoves(byte x, byte y) {
         ArrayList<MoveData> queenMoves = new ArrayList<>();
@@ -602,7 +588,6 @@ public class Board implements Cloneable{
         return queenMoves;
     }
 
-    // DONE
     // calculates all moves possible for king
     private ArrayList<MoveData> getKingMoves(byte x, byte y) {
         ArrayList<MoveData> kingMoves = new ArrayList<>();
@@ -625,11 +610,11 @@ public class Board implements Cloneable{
                 && isSquareSafe(x, y, !sideToMove)) {
             char rook = sideToMove ? 'R' : 'r';
             byte codeBase = (byte) (sideToMove ? 7 : 14);
-            boolean canbyte = sideToMove ? canCastle77 : canCastle07;
+            boolean canShort = sideToMove ? canCastle77 : canCastle07;
             boolean canLong = sideToMove ? canCastle70 : canCastle00;
 
             // byte: king e -> g, rook h -> f
-            if (canbyte && board[homeY][7] == rook
+            if (canShort && board[homeY][7] == rook
                     && board[homeY][5] == '.' && board[homeY][6] == '.'
                     && isSquareSafe(5, homeY, !sideToMove)
                     && isSquareSafe(6, homeY, !sideToMove)) {
@@ -648,8 +633,6 @@ public class Board implements Cloneable{
     //</editor-fold>
 
     //<editor-fold desc="Move and undo move">
-    // DONE
-    // to test
     public MoveState makeMove(MoveData moveData) {
         // all codes: -1, -2, (0 - 7), 9, 13, 16, 20, 21, 22, -21, -22, 22, -31, -32
         //      done: -1, -2, (0 - 7), 9, 13, 16, 20, 21, 22, -21, -22, 22, -31, -32
@@ -730,7 +713,6 @@ public class Board implements Cloneable{
         return moveState;
     }
 
-    // DONE
     // makes a move by its positional number
     public boolean moveN(int moveNumber){
         ArrayList<MoveData> moves = getPossibleMoves();
@@ -746,7 +728,6 @@ public class Board implements Cloneable{
         }
     }
 
-    // DONE
     public void undoMove(MoveState moveState){
         board[moveState.moveData.yFrom][moveState.moveData.xFrom] = board[moveState.moveData.yTo][moveState.moveData.xTo];
         board[moveState.moveData.yTo][moveState.moveData.xTo] = moveState.pieceTaken;
@@ -779,7 +760,6 @@ public class Board implements Cloneable{
     //</editor-fold>
 
     //<editor-fold desc="Printers">
-    // DONE
     // lets you print the board
     @Override
     public String toString(){
@@ -808,7 +788,6 @@ public class Board implements Cloneable{
         return sb.toString();
     }
 
-    // DONE
     // lets you print moves you can make.
     public String stringMoves(){
         ArrayList<MoveData> moves = getPossibleMoves();
@@ -832,7 +811,6 @@ public class Board implements Cloneable{
         return sb.toString();
     }
 
-    // DONE
     private String boardState(){
         if (boardState == 'w'){
             return "White won!";
@@ -847,7 +825,6 @@ public class Board implements Cloneable{
     //</editor-fold>
 
     //<editor-fold desc="Auxiliary classes">
-    // DONE
     // Class contains info about move that was made (needed for undo move function)
     public static class MoveState{
         MoveData moveData;
@@ -881,20 +858,10 @@ public class Board implements Cloneable{
     }
 
     // Class of move data
-    // DONE
-    public static class MoveData{
-        public final byte xFrom;
-        public final byte yFrom;
-        public final byte xTo;
-        public final byte yTo;
-        public final byte moveCode;
-        public MoveData(int xFrom, int yFrom, int xTo, int yTo, int moveCode){
-            this.xFrom = (byte) xFrom;
-            this.yFrom = (byte) yFrom;
-            this.xTo = (byte) xTo;
-            this.yTo = (byte) yTo;
-            this.moveCode = (byte) moveCode;
+        public record MoveData(byte xFrom, byte yFrom, byte xTo, byte yTo, byte moveCode) {
+            public MoveData(int xFrom, int yFrom, int xTo, int yTo, int moveCode) {
+                this((byte) xFrom, (byte) yFrom, (byte) xTo, (byte) yTo, (byte) moveCode);
+            }
         }
-    }
     //</editor-fold>
 }

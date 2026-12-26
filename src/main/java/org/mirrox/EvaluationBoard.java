@@ -118,12 +118,10 @@ public class EvaluationBoard extends Board{
     //</editor-fold>
 
     //<editor-fold desc="initialisers">
-    // DONE
     public EvaluationBoard(){
         reevaluate();
     }
 
-    // DONE
     public EvaluationBoard(int test){
         super(test);
         reevaluate();
@@ -139,7 +137,6 @@ public class EvaluationBoard extends Board{
 
     //<editor-fold desc="evaluating methods">
     // counts all values for pieces on the board
-    // DONE
     public void reevaluate(){
         totalBlackValues = 0;
         totalWhiteValues = 0;
@@ -162,7 +159,6 @@ public class EvaluationBoard extends Board{
         }
     }
 
-    // DONE
     public static byte evaluatePiece(char piece){
         if (piece <= 'Z'){
             piece += ' ';
@@ -181,7 +177,6 @@ public class EvaluationBoard extends Board{
             return (byte)  0;
     }
 
-    // DONE
     public void reevaluateStage(){
         stageValue = 0;
         for (char[] row : board){
@@ -200,7 +195,6 @@ public class EvaluationBoard extends Board{
         }
     }
 
-    // DONE
     public double evaluatePositionOfPiece(char piece, int x, int y){
         if (piece <= 'Z'){
             piece += ' ';
@@ -222,7 +216,6 @@ public class EvaluationBoard extends Board{
     //</editor-fold>
 
     //<editor-fold desc="Overriding methods from original board class">
-    // DONE
     // reeval is different for take, promotion, castling
     public EvaluationMoveState makeMoveWithEvaluation(MoveData move){
         double prevWhiteValue = totalWhiteValues;
@@ -231,11 +224,11 @@ public class EvaluationBoard extends Board{
         byte prevWhiteKingPos = whiteKingPos;
         byte prevBlackKingPos = blackKingPos;
 
-        int xFrom = move.xFrom;
-        int yFrom = move.yFrom;
-        int xTo = move.xTo;
-        int yTo = move.yTo;
-        int moveCode = move.moveCode;
+        int xFrom = move.xFrom();
+        int yFrom = move.yFrom();
+        int xTo = move.xTo();
+        int yTo = move.yTo();
+        int moveCode = move.moveCode();
 
         // move
         if (sideToMove){
@@ -305,7 +298,6 @@ public class EvaluationBoard extends Board{
             return 0;
     }
 
-    // DONE
     public void undoMove(EvaluationMoveState moveState){
         super.undoMove(moveState.moveState);
         totalWhiteValues = moveState.totalWhiteValues;
@@ -313,7 +305,6 @@ public class EvaluationBoard extends Board{
         stageValue = (byte) moveState.stageValue;
     }
 
-    // DONE
     @Override
     public boolean moveN(int moveNumber){
         if (moveNumber == getPossibleMoves().size())
@@ -327,7 +318,6 @@ public class EvaluationBoard extends Board{
         }
     }
 
-    // DONE
     // Overrides move state class from the board class
     public static class EvaluationMoveState{
         double totalBlackValues;
@@ -348,16 +338,14 @@ public class EvaluationBoard extends Board{
     //</editor-fold>
 
     //<editor-fold desc="hooks">
-    // DONE
     public double whiteQuotient(){
         return totalWhiteValues;
     }
 
-    // DONE
     public double blackQuotient(){
         return totalBlackValues;
     }
-    // DONE
+
     public double difference(boolean side){
         /*
         if side = true returns the advantage of the white side
